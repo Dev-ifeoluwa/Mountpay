@@ -21,6 +21,16 @@ tags:
     description: Airtime/Data purchase operations
   - name: beneficiaries
     description: Beneficiary management
+  - name: fx
+    description: Currency conversion
+  - name: airtime-to-cash
+    description: Airtime to cash conversion
+  - name: savings
+    description: Savings goals
+  - name: splits
+    description: Bill splitting
+  - name: analytics
+    description: Spend analytics
 
 paths:
   /healthz:
@@ -379,6 +389,356 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /fx/rates:
+    get:
+      operationId: getFxRates
+      tags: [fx]
+      summary: Get currency exchange rates (NGN base)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: FX rates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FxRatesResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /fx/convert:
+    post:
+      operationId: convertCurrency
+      tags: [fx]
+      summary: Convert currency (deduct from wallet)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConvertCurrencyRequest"
+      responses:
+        "200":
+          description: Conversion result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConvertCurrencyResponse"
+        "400":
+          description: Insufficient funds or invalid currency
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /airtime-to-cash:
+    post:
+      operationId: airtimeToCash
+      tags: [airtime-to-cash]
+      summary: Convert airtime to wallet cash
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AirtimeToCashRequest"
+      responses:
+        "200":
+          description: Airtime converted to cash
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /savings:
+    get:
+      operationId: getSavingsGoals
+      tags: [savings]
+      summary: Get savings goals
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Savings goals list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createSavingsGoal
+      tags: [savings]
+      summary: Create a savings goal
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSavingsGoalRequest"
+      responses:
+        "201":
+          description: Goal created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsGoalResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /savings/{id}/deposit:
+    post:
+      operationId: depositToSavings
+      tags: [savings]
+      summary: Deposit to a savings goal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavingsDepositRequest"
+      responses:
+        "200":
+          description: Deposit successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsGoalResponse"
+        "400":
+          description: Insufficient funds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /savings/{id}/withdraw:
+    post:
+      operationId: withdrawFromSavings
+      tags: [savings]
+      summary: Withdraw from a savings goal
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavingsDepositRequest"
+      responses:
+        "200":
+          description: Withdrawal successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsGoalResponse"
+        "400":
+          description: Insufficient savings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /savings/{id}:
+    delete:
+      operationId: deleteSavingsGoal
+      tags: [savings]
+      summary: Delete a savings goal (refunds remaining balance)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Goal deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /splits:
+    get:
+      operationId: getBillSplits
+      tags: [splits]
+      summary: Get bill splits
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Bill splits list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createBillSplit
+      tags: [splits]
+      summary: Create a bill split
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBillSplitRequest"
+      responses:
+        "201":
+          description: Split created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /splits/{id}/pay:
+    post:
+      operationId: payBillSplit
+      tags: [splits]
+      summary: Pay your share in a bill split
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Share paid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitResponse"
+        "400":
+          description: Already paid or insufficient funds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analytics/spending:
+    get:
+      operationId: getSpendingAnalytics
+      tags: [analytics]
+      summary: Get spending analytics breakdown
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpendingAnalyticsResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -641,3 +1001,342 @@ components:
       required:
         - name
         - email
+
+    FxRateItem:
+      type: object
+      properties:
+        currency:
+          type: string
+        symbol:
+          type: string
+        rate:
+          type: number
+        flag:
+          type: string
+      required:
+        - currency
+        - symbol
+        - rate
+        - flag
+
+    FxRatesResponse:
+      type: object
+      properties:
+        baseCurrency:
+          type: string
+        rates:
+          type: array
+          items:
+            $ref: "#/components/schemas/FxRateItem"
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - baseCurrency
+        - rates
+        - updatedAt
+
+    ConvertCurrencyRequest:
+      type: object
+      properties:
+        fromCurrency:
+          type: string
+        toCurrency:
+          type: string
+        amount:
+          type: number
+          minimum: 1
+      required:
+        - fromCurrency
+        - toCurrency
+        - amount
+
+    ConvertCurrencyResponse:
+      type: object
+      properties:
+        fromCurrency:
+          type: string
+        toCurrency:
+          type: string
+        fromAmount:
+          type: number
+        toAmount:
+          type: number
+        rate:
+          type: number
+        fee:
+          type: number
+        newBalance:
+          type: number
+      required:
+        - fromCurrency
+        - toCurrency
+        - fromAmount
+        - toAmount
+        - rate
+        - fee
+        - newBalance
+
+    AirtimeToCashRequest:
+      type: object
+      properties:
+        phoneNumber:
+          type: string
+        network:
+          type: string
+          enum: [MTN, Airtel, Glo, "9mobile"]
+        airtimeAmount:
+          type: number
+          minimum: 100
+      required:
+        - phoneNumber
+        - network
+        - airtimeAmount
+
+    SavingsGoalItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        targetAmount:
+          type: number
+        currentAmount:
+          type: number
+        emoji:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        isCompleted:
+          type: boolean
+        progressPercent:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - targetAmount
+        - currentAmount
+        - emoji
+        - isCompleted
+        - progressPercent
+        - createdAt
+
+    SavingsGoalResponse:
+      type: object
+      properties:
+        goal:
+          $ref: "#/components/schemas/SavingsGoalItem"
+        newWalletBalance:
+          type: number
+      required:
+        - goal
+        - newWalletBalance
+
+    SavingsListResponse:
+      type: object
+      properties:
+        goals:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavingsGoalItem"
+        totalSaved:
+          type: number
+      required:
+        - goals
+        - totalSaved
+
+    CreateSavingsGoalRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+        targetAmount:
+          type: number
+          minimum: 100
+        initialDeposit:
+          type: number
+        emoji:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+      required:
+        - name
+        - targetAmount
+
+    SavingsDepositRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 1
+      required:
+        - amount
+
+    SplitParticipantItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        shareAmount:
+          type: number
+        status:
+          type: string
+          enum: [pending, paid]
+        paidAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - shareAmount
+        - status
+
+    SplitItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        totalAmount:
+          type: number
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitParticipantItem"
+        paidCount:
+          type: number
+        pendingCount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - totalAmount
+        - participants
+        - paidCount
+        - pendingCount
+        - createdAt
+
+    SplitResponse:
+      type: object
+      properties:
+        split:
+          $ref: "#/components/schemas/SplitItem"
+      required:
+        - split
+
+    SplitListResponse:
+      type: object
+      properties:
+        splits:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitItem"
+      required:
+        - splits
+
+    CreateBillSplitRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 2
+        totalAmount:
+          type: number
+          minimum: 1
+        participants:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              email:
+                type: string
+                format: email
+              shareAmount:
+                type: number
+            required:
+              - name
+              - email
+              - shareAmount
+      required:
+        - title
+        - totalAmount
+        - participants
+
+    SpendingCategoryItem:
+      type: object
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        count:
+          type: number
+        percentage:
+          type: number
+        color:
+          type: string
+      required:
+        - category
+        - amount
+        - count
+        - percentage
+        - color
+
+    MonthlySpendItem:
+      type: object
+      properties:
+        month:
+          type: string
+        spent:
+          type: number
+        received:
+          type: number
+      required:
+        - month
+        - spent
+        - received
+
+    SpendingAnalyticsResponse:
+      type: object
+      properties:
+        totalSpent:
+          type: number
+        totalReceived:
+          type: number
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpendingCategoryItem"
+        monthlyTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlySpendItem"
+        topExpenseCategory:
+          type: string
+        savingsRate:
+          type: number
+      required:
+        - totalSpent
+        - totalReceived
+        - categories
+        - monthlyTrend
+        - topExpenseCategory
+        - savingsRate

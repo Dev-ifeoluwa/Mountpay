@@ -1,9 +1,9 @@
 import { Layout } from "@/components/layout";
-import { useGetWallet, useGetTransactions, useGetMe } from "@/hooks/use-api";
+import { useGetWallet, useGetTransactions, useGetMe, useGetSavingsGoals, useGetSpendingAnalytics } from "@/hooks/use-api";
 import { formatCurrency } from "@/lib/utils";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Plus, Send, Smartphone, ArrowDownLeft, ArrowUpRight, Clock, Activity } from "lucide-react";
+import { Plus, Send, Smartphone, ArrowDownLeft, ArrowUpRight, Clock, Activity, DollarSign, RefreshCw, PiggyBank, GitBranch, BarChart3, Users } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { format } from "date-fns";
 
@@ -11,6 +11,8 @@ export default function Dashboard() {
   const { data: user } = useGetMe();
   const { data: wallet, isLoading: isWalletLoading } = useGetWallet();
   const { data: transactionsData, isLoading: isTxLoading } = useGetTransactions({ limit: 5 });
+  const { data: savingsData } = useGetSavingsGoals();
+  const { data: analyticsData } = useGetSpendingAnalytics();
 
   // Generate mock chart data for visual polish based on current balance
   const currentBal = wallet?.balance || 0;
@@ -18,6 +20,18 @@ export default function Dashboard() {
     day: `Day ${i + 1}`,
     balance: Math.max(0, currentBal - (6 - i) * (currentBal * 0.1 * Math.random()))
   }));
+
+  const quickActions = [
+    { name: "Send Money", href: "/transfer", icon: Send, color: "text-indigo-400", bg: "bg-indigo-500/20", desc: "Transfer funds" },
+    { name: "Fund Wallet", href: "/transfer", icon: Plus, color: "text-green-400", bg: "bg-green-500/20", desc: "Top up account" },
+    { name: "Buy Airtime", href: "/airtime", icon: Smartphone, color: "text-violet-400", bg: "bg-violet-500/20", desc: "Recharge phone" },
+    { name: "FX Convert", href: "/currency-convert", icon: DollarSign, color: "text-amber-400", bg: "bg-amber-500/20", desc: "Swap currency" },
+    { name: "Airtime→Cash", href: "/airtime-to-cash", icon: RefreshCw, color: "text-orange-400", bg: "bg-orange-500/20", desc: "Convert balance" },
+    { name: "Savings Goals", href: "/savings", icon: PiggyBank, color: "text-blue-400", bg: "bg-blue-500/20", desc: "Save for future" },
+    { name: "Bill Split", href: "/bill-split", icon: GitBranch, color: "text-rose-400", bg: "bg-rose-500/20", desc: "Share expenses" },
+    { name: "Analytics", href: "/analytics", icon: BarChart3, color: "text-cyan-400", bg: "bg-cyan-500/20", desc: "Track spending" },
+    { name: "Beneficiaries", href: "/beneficiaries", icon: Users, color: "text-purple-400", bg: "bg-purple-500/20", desc: "Manage contacts" },
+  ];
 
   return (
     <Layout>
@@ -31,7 +45,7 @@ export default function Dashboard() {
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Main Balance Card */}
-          <div className="lg:col-span-2 glass-panel p-8 rounded-3xl relative overflow-hidden group">
+          <div className="lg:col-span-3 glass-panel p-8 rounded-3xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 blur-[80px] rounded-full group-hover:bg-primary/30 transition-colors duration-500"></div>
             
             <div className="relative z-10 flex flex-col h-full justify-between">
@@ -50,43 +64,25 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              <div className="mt-12 flex flex-wrap gap-4">
-                <Link href="/transfer">
-                  <Button className="rounded-full px-6 gap-2">
-                    <Send size={18} /> Send Money
-                  </Button>
-                </Link>
-                <Link href="/transfer"> {/* Re-using transfer for fund modal in a real app, or link to specific flow */}
-                  <Button variant="outline" className="rounded-full px-6 gap-2 bg-white/5">
-                    <Plus size={18} /> Fund Wallet
-                  </Button>
-                </Link>
+              <div className="mt-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
               </div>
             </div>
           </div>
-
-          {/* Quick Actions Card */}
-          <div className="glass-card p-6 rounded-3xl flex flex-col gap-4">
-            <h3 className="font-semibold text-lg text-white mb-2">Quick Actions</h3>
-            <Link href="/transfer" className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors group">
-              <div className="w-12 h-12 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Send size={20} />
-              </div>
-              <div>
-                <p className="font-medium text-white">Transfer</p>
-                <p className="text-xs text-muted-foreground">Send to anyone</p>
-              </div>
-            </Link>
-            
-            <Link href="/airtime" className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors group">
-              <div className="w-12 h-12 rounded-full bg-violet-500/20 text-violet-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Smartphone size={20} />
-              </div>
-              <div>
-                <p className="font-medium text-white">Airtime & Data</p>
-                <p className="text-xs text-muted-foreground">Top up instantly</p>
-              </div>
-            </Link>
+          
+          <div className="lg:col-span-3">
+             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {quickActions.map((action) => (
+                 <Link key={action.name} href={action.href} className="flex flex-col gap-3 p-5 rounded-3xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors group">
+                  <div className={`w-12 h-12 rounded-2xl ${action.bg} ${action.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                    <action.icon size={24} />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-white">{action.name}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{action.desc}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -116,6 +112,27 @@ export default function Dashboard() {
                   <Area type="monotone" dataKey="balance" stroke="hsl(239 84% 67%)" strokeWidth={3} fillOpacity={1} fill="url(#colorBal)" />
                 </AreaChart>
               </ResponsiveContainer>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4 mt-6">
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm text-muted-foreground mb-1">Total Saved</p>
+                        <p className="font-semibold text-lg text-white">{formatCurrency(savingsData?.totalSaved || 0)}</p>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                        <PiggyBank size={20} />
+                    </div>
+                </div>
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm text-muted-foreground mb-1">Savings Rate</p>
+                        <p className="font-semibold text-lg text-white">{analyticsData?.savingsRate?.toFixed(1) || 0}%</p>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center">
+                        <Activity size={20} />
+                    </div>
+                </div>
             </div>
           </div>
 

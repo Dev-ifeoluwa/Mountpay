@@ -160,6 +160,162 @@ export interface AddBeneficiaryRequest {
   email: string;
 }
 
+export interface FxRateItem {
+  currency: string;
+  symbol: string;
+  rate: number;
+  flag: string;
+}
+
+export interface FxRatesResponse {
+  baseCurrency: string;
+  rates: FxRateItem[];
+  updatedAt: string;
+}
+
+export interface ConvertCurrencyRequest {
+  fromCurrency: string;
+  toCurrency: string;
+  /** @minimum 1 */
+  amount: number;
+}
+
+export interface ConvertCurrencyResponse {
+  fromCurrency: string;
+  toCurrency: string;
+  fromAmount: number;
+  toAmount: number;
+  rate: number;
+  fee: number;
+  newBalance: number;
+}
+
+export type AirtimeToCashRequestNetwork =
+  (typeof AirtimeToCashRequestNetwork)[keyof typeof AirtimeToCashRequestNetwork];
+
+export const AirtimeToCashRequestNetwork = {
+  MTN: "MTN",
+  Airtel: "Airtel",
+  Glo: "Glo",
+  "9mobile": "9mobile",
+} as const;
+
+export interface AirtimeToCashRequest {
+  phoneNumber: string;
+  network: AirtimeToCashRequestNetwork;
+  /** @minimum 100 */
+  airtimeAmount: number;
+}
+
+export interface SavingsGoalItem {
+  id: string;
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  emoji: string;
+  deadline?: string;
+  isCompleted: boolean;
+  progressPercent: number;
+  createdAt: string;
+}
+
+export interface SavingsGoalResponse {
+  goal: SavingsGoalItem;
+  newWalletBalance: number;
+}
+
+export interface SavingsListResponse {
+  goals: SavingsGoalItem[];
+  totalSaved: number;
+}
+
+export interface CreateSavingsGoalRequest {
+  /** @minLength 2 */
+  name: string;
+  /** @minimum 100 */
+  targetAmount: number;
+  initialDeposit?: number;
+  emoji?: string;
+  deadline?: string;
+}
+
+export interface SavingsDepositRequest {
+  /** @minimum 1 */
+  amount: number;
+}
+
+export type SplitParticipantItemStatus =
+  (typeof SplitParticipantItemStatus)[keyof typeof SplitParticipantItemStatus];
+
+export const SplitParticipantItemStatus = {
+  pending: "pending",
+  paid: "paid",
+} as const;
+
+export interface SplitParticipantItem {
+  id: string;
+  name: string;
+  email: string;
+  shareAmount: number;
+  status: SplitParticipantItemStatus;
+  paidAt?: string;
+}
+
+export interface SplitItem {
+  id: string;
+  title: string;
+  totalAmount: number;
+  participants: SplitParticipantItem[];
+  paidCount: number;
+  pendingCount: number;
+  createdAt: string;
+}
+
+export interface SplitResponse {
+  split: SplitItem;
+}
+
+export interface SplitListResponse {
+  splits: SplitItem[];
+}
+
+export type CreateBillSplitRequestParticipantsItem = {
+  name: string;
+  email: string;
+  shareAmount: number;
+};
+
+export interface CreateBillSplitRequest {
+  /** @minLength 2 */
+  title: string;
+  /** @minimum 1 */
+  totalAmount: number;
+  participants: CreateBillSplitRequestParticipantsItem[];
+}
+
+export interface SpendingCategoryItem {
+  category: string;
+  amount: number;
+  count: number;
+  percentage: number;
+  color: string;
+}
+
+export interface MonthlySpendItem {
+  month: string;
+  spent: number;
+  received: number;
+}
+
+export interface SpendingAnalyticsResponse {
+  totalSpent: number;
+  totalReceived: number;
+  categories: SpendingCategoryItem[];
+  monthlyTrend: MonthlySpendItem[];
+  topExpenseCategory: string;
+  savingsRate: number;
+}
+
 export type GetTransactionsParams = {
   type?: GetTransactionsType;
   limit?: number;

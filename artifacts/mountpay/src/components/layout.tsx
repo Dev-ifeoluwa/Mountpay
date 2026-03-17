@@ -12,6 +12,11 @@ import {
   Menu,
   X,
   ShieldCheck,
+  DollarSign,
+  RefreshCw,
+  PiggyBank,
+  GitBranch,
+  BarChart3
 } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,12 +38,20 @@ export function Layout({ children }: LayoutProps) {
     return null;
   }
 
-  const navItems = [
+  const mainNavItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Transfer", href: "/transfer", icon: Send },
     { name: "Airtime & Data", href: "/airtime", icon: Smartphone },
     { name: "Transactions", href: "/transactions", icon: History },
     { name: "Beneficiaries", href: "/beneficiaries", icon: Users },
+  ];
+
+  const featureNavItems = [
+    { name: "FX Convert", href: "/currency-convert", icon: DollarSign },
+    { name: "Airtime → Cash", href: "/airtime-to-cash", icon: RefreshCw },
+    { name: "Savings Goals", href: "/savings", icon: PiggyBank },
+    { name: "Bill Split", href: "/bill-split", icon: GitBranch },
+    { name: "Analytics", href: "/analytics", icon: BarChart3 },
   ];
 
   const handleLogout = () => {
@@ -93,33 +106,68 @@ export function Layout({ children }: LayoutProps) {
               <span className="font-display font-bold text-2xl text-gradient">MountPay</span>
             </div>
 
-            <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4 px-2">Menu</div>
-              {navItems.map((item) => {
-                const isActive = location === item.href;
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
-                      isActive
-                        ? "bg-primary/10 text-primary font-medium"
-                        : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-                    )}
-                  >
-                    <item.icon
-                      size={20}
-                      className={cn(
-                        "transition-colors",
-                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                      )}
-                    />
-                    {item.name}
-                  </Link>
-                );
-              })}
+            <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
+              <div>
+                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-2">Main</div>
+                <div className="space-y-1">
+                  {mainNavItems.map((item) => {
+                    const isActive = location === item.href;
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+                          isActive
+                            ? "bg-primary/10 text-primary font-medium"
+                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                        )}
+                      >
+                        <item.icon
+                          size={20}
+                          className={cn(
+                            "transition-colors",
+                            isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                          )}
+                        />
+                        {item.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+              
+              <div>
+                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-2">Features</div>
+                <div className="space-y-1">
+                  {featureNavItems.map((item) => {
+                    const isActive = location === item.href;
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+                          isActive
+                            ? "bg-primary/10 text-primary font-medium"
+                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                        )}
+                      >
+                        <item.icon
+                          size={20}
+                          className={cn(
+                            "transition-colors",
+                            isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                          )}
+                        />
+                        {item.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </nav>
 
             <div className="p-4 border-t border-white/5">

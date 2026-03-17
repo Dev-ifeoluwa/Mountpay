@@ -13,6 +13,11 @@ import Transfer from "@/pages/transfer";
 import Airtime from "@/pages/airtime";
 import Transactions from "@/pages/transactions";
 import Beneficiaries from "@/pages/beneficiaries";
+import CurrencyConvert from "@/pages/currency-convert";
+import AirtimeToCash from "@/pages/airtime-to-cash";
+import Savings from "@/pages/savings";
+import BillSplit from "@/pages/bill-split";
+import Analytics from "@/pages/analytics";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +39,11 @@ function Router() {
       <Route path="/airtime" component={Airtime} />
       <Route path="/transactions" component={Transactions} />
       <Route path="/beneficiaries" component={Beneficiaries} />
+      <Route path="/currency-convert" component={CurrencyConvert} />
+      <Route path="/airtime-to-cash" component={AirtimeToCash} />
+      <Route path="/savings" component={Savings} />
+      <Route path="/bill-split" component={BillSplit} />
+      <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />
     </Switch>
   );

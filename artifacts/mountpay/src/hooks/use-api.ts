@@ -12,6 +12,18 @@ import {
   useGetBeneficiaries as useGeneratedGetBeneficiaries,
   useAddBeneficiary as useGeneratedAddBeneficiary,
   useDeleteBeneficiary as useGeneratedDeleteBeneficiary,
+  useGetFxRates as useGeneratedGetFxRates,
+  useGetSavingsGoals as useGeneratedGetSavingsGoals,
+  useGetBillSplits as useGeneratedGetBillSplits,
+  useGetSpendingAnalytics as useGeneratedGetSpendingAnalytics,
+  useConvertCurrency as useGeneratedConvertCurrency,
+  useAirtimeToCash as useGeneratedAirtimeToCash,
+  useCreateSavingsGoal as useGeneratedCreateSavingsGoal,
+  useDepositToSavings as useGeneratedDepositToSavings,
+  useWithdrawFromSavings as useGeneratedWithdrawFromSavings,
+  useDeleteSavingsGoal as useGeneratedDeleteSavingsGoal,
+  useCreateBillSplit as useGeneratedCreateBillSplit,
+  usePayBillSplit as useGeneratedPayBillSplit,
   type GetTransactionsParams,
 } from "@workspace/api-client-react";
 
@@ -126,34 +138,140 @@ export function useBuyAirtime() {
   });
 }
 
-// --- BENEFICIARY HOOKS ---
+// --- FX HOOKS ---
 
-export function useGetBeneficiaries() {
-  return useGeneratedGetBeneficiaries({
+export function useGetFxRates() {
+  return useGeneratedGetFxRates({
     request: { headers: getAuthHeaders() },
   });
 }
 
-export function useAddBeneficiary() {
+export function useConvertCurrency() {
   const queryClient = useQueryClient();
-  return useGeneratedAddBeneficiary({
+  return useGeneratedConvertCurrency({
     request: { headers: getAuthHeaders() },
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["/api/beneficiaries"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
       },
     },
   });
 }
 
-export function useDeleteBeneficiary() {
+// --- AIRTIME TO CASH HOOKS ---
+
+export function useAirtimeToCash() {
   const queryClient = useQueryClient();
-  return useGeneratedDeleteBeneficiary({
+  return useGeneratedAirtimeToCash({
     request: { headers: getAuthHeaders() },
     mutation: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["/api/beneficiaries"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
       },
     },
+  });
+}
+
+// --- SAVINGS HOOKS ---
+
+export function useGetSavingsGoals() {
+  return useGeneratedGetSavingsGoals({
+    request: { headers: getAuthHeaders() },
+  });
+}
+
+export function useCreateSavingsGoal() {
+  const queryClient = useQueryClient();
+  return useGeneratedCreateSavingsGoal({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/savings"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      },
+    },
+  });
+}
+
+export function useDepositToSavings() {
+  const queryClient = useQueryClient();
+  return useGeneratedDepositToSavings({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/savings"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      },
+    },
+  });
+}
+
+export function useWithdrawFromSavings() {
+  const queryClient = useQueryClient();
+  return useGeneratedWithdrawFromSavings({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/savings"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      },
+    },
+  });
+}
+
+export function useDeleteSavingsGoal() {
+  const queryClient = useQueryClient();
+  return useGeneratedDeleteSavingsGoal({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/savings"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      },
+    },
+  });
+}
+
+// --- BILL SPLIT HOOKS ---
+
+export function useGetBillSplits() {
+  return useGeneratedGetBillSplits({
+    request: { headers: getAuthHeaders() },
+  });
+}
+
+export function useCreateBillSplit() {
+  const queryClient = useQueryClient();
+  return useGeneratedCreateBillSplit({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/splits"] });
+      },
+    },
+  });
+}
+
+export function usePayBillSplit() {
+  const queryClient = useQueryClient();
+  return useGeneratedPayBillSplit({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/splits"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
+      },
+    },
+  });
+}
+
+// --- ANALYTICS HOOKS ---
+
+export function useGetSpendingAnalytics() {
+  return useGeneratedGetSpendingAnalytics({
+    request: { headers: getAuthHeaders() },
   });
 }

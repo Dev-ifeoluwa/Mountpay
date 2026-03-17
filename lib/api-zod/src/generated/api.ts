@@ -223,3 +223,266 @@ export const DeleteBeneficiaryParams = zod.object({
 export const DeleteBeneficiaryResponse = zod.object({
   message: zod.string(),
 });
+
+/**
+ * @summary Get currency exchange rates (NGN base)
+ */
+export const GetFxRatesResponse = zod.object({
+  baseCurrency: zod.string(),
+  rates: zod.array(
+    zod.object({
+      currency: zod.string(),
+      symbol: zod.string(),
+      rate: zod.number(),
+      flag: zod.string(),
+    }),
+  ),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Convert currency (deduct from wallet)
+ */
+
+export const ConvertCurrencyBody = zod.object({
+  fromCurrency: zod.string(),
+  toCurrency: zod.string(),
+  amount: zod.number().min(1),
+});
+
+export const ConvertCurrencyResponse = zod.object({
+  fromCurrency: zod.string(),
+  toCurrency: zod.string(),
+  fromAmount: zod.number(),
+  toAmount: zod.number(),
+  rate: zod.number(),
+  fee: zod.number(),
+  newBalance: zod.number(),
+});
+
+/**
+ * @summary Convert airtime to wallet cash
+ */
+export const airtimeToCashBodyAirtimeAmountMin = 100;
+
+export const AirtimeToCashBody = zod.object({
+  phoneNumber: zod.string(),
+  network: zod.enum(["MTN", "Airtel", "Glo", "9mobile"]),
+  airtimeAmount: zod.number().min(airtimeToCashBodyAirtimeAmountMin),
+});
+
+export const AirtimeToCashResponse = zod.object({
+  transaction: zod.object({
+    id: zod.string(),
+    type: zod.enum([
+      "funding",
+      "transfer_sent",
+      "transfer_received",
+      "airtime",
+    ]),
+    amount: zod.number(),
+    status: zod.enum(["success", "failed", "pending"]),
+    note: zod.string().optional(),
+    senderName: zod.string().optional(),
+    receiverName: zod.string().optional(),
+    phoneNumber: zod.string().optional(),
+    network: zod.string().optional(),
+    createdAt: zod.date(),
+  }),
+  newBalance: zod.number(),
+});
+
+/**
+ * @summary Get savings goals
+ */
+export const GetSavingsGoalsResponse = zod.object({
+  goals: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      targetAmount: zod.number(),
+      currentAmount: zod.number(),
+      emoji: zod.string(),
+      deadline: zod.date().optional(),
+      isCompleted: zod.boolean(),
+      progressPercent: zod.number(),
+      createdAt: zod.date(),
+    }),
+  ),
+  totalSaved: zod.number(),
+});
+
+/**
+ * @summary Create a savings goal
+ */
+export const createSavingsGoalBodyNameMin = 2;
+
+export const createSavingsGoalBodyTargetAmountMin = 100;
+
+export const CreateSavingsGoalBody = zod.object({
+  name: zod.string().min(createSavingsGoalBodyNameMin),
+  targetAmount: zod.number().min(createSavingsGoalBodyTargetAmountMin),
+  initialDeposit: zod.number().optional(),
+  emoji: zod.string().optional(),
+  deadline: zod.date().optional(),
+});
+
+/**
+ * @summary Deposit to a savings goal
+ */
+export const DepositToSavingsParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const DepositToSavingsBody = zod.object({
+  amount: zod.number().min(1),
+});
+
+export const DepositToSavingsResponse = zod.object({
+  goal: zod.object({
+    id: zod.string(),
+    name: zod.string(),
+    targetAmount: zod.number(),
+    currentAmount: zod.number(),
+    emoji: zod.string(),
+    deadline: zod.date().optional(),
+    isCompleted: zod.boolean(),
+    progressPercent: zod.number(),
+    createdAt: zod.date(),
+  }),
+  newWalletBalance: zod.number(),
+});
+
+/**
+ * @summary Withdraw from a savings goal
+ */
+export const WithdrawFromSavingsParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const WithdrawFromSavingsBody = zod.object({
+  amount: zod.number().min(1),
+});
+
+export const WithdrawFromSavingsResponse = zod.object({
+  goal: zod.object({
+    id: zod.string(),
+    name: zod.string(),
+    targetAmount: zod.number(),
+    currentAmount: zod.number(),
+    emoji: zod.string(),
+    deadline: zod.date().optional(),
+    isCompleted: zod.boolean(),
+    progressPercent: zod.number(),
+    createdAt: zod.date(),
+  }),
+  newWalletBalance: zod.number(),
+});
+
+/**
+ * @summary Delete a savings goal (refunds remaining balance)
+ */
+export const DeleteSavingsGoalParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const DeleteSavingsGoalResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
+ * @summary Get bill splits
+ */
+export const GetBillSplitsResponse = zod.object({
+  splits: zod.array(
+    zod.object({
+      id: zod.string(),
+      title: zod.string(),
+      totalAmount: zod.number(),
+      participants: zod.array(
+        zod.object({
+          id: zod.string(),
+          name: zod.string(),
+          email: zod.string(),
+          shareAmount: zod.number(),
+          status: zod.enum(["pending", "paid"]),
+          paidAt: zod.date().optional(),
+        }),
+      ),
+      paidCount: zod.number(),
+      pendingCount: zod.number(),
+      createdAt: zod.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Create a bill split
+ */
+export const createBillSplitBodyTitleMin = 2;
+
+export const CreateBillSplitBody = zod.object({
+  title: zod.string().min(createBillSplitBodyTitleMin),
+  totalAmount: zod.number().min(1),
+  participants: zod.array(
+    zod.object({
+      name: zod.string(),
+      email: zod.string().email(),
+      shareAmount: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Pay your share in a bill split
+ */
+export const PayBillSplitParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const PayBillSplitResponse = zod.object({
+  split: zod.object({
+    id: zod.string(),
+    title: zod.string(),
+    totalAmount: zod.number(),
+    participants: zod.array(
+      zod.object({
+        id: zod.string(),
+        name: zod.string(),
+        email: zod.string(),
+        shareAmount: zod.number(),
+        status: zod.enum(["pending", "paid"]),
+        paidAt: zod.date().optional(),
+      }),
+    ),
+    paidCount: zod.number(),
+    pendingCount: zod.number(),
+    createdAt: zod.date(),
+  }),
+});
+
+/**
+ * @summary Get spending analytics breakdown
+ */
+export const GetSpendingAnalyticsResponse = zod.object({
+  totalSpent: zod.number(),
+  totalReceived: zod.number(),
+  categories: zod.array(
+    zod.object({
+      category: zod.string(),
+      amount: zod.number(),
+      count: zod.number(),
+      percentage: zod.number(),
+      color: zod.string(),
+    }),
+  ),
+  monthlyTrend: zod.array(
+    zod.object({
+      month: zod.string(),
+      spent: zod.number(),
+      received: zod.number(),
+    }),
+  ),
+  topExpenseCategory: zod.string(),
+  savingsRate: zod.number(),
+});

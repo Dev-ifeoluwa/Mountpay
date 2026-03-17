@@ -19,16 +19,28 @@ import type {
 import type {
   AddBeneficiaryRequest,
   AirtimeRequest,
+  AirtimeToCashRequest,
   AuthResponse,
   BeneficiaryListResponse,
   BeneficiaryResponse,
+  ConvertCurrencyRequest,
+  ConvertCurrencyResponse,
+  CreateBillSplitRequest,
+  CreateSavingsGoalRequest,
   ErrorResponse,
   FundWalletRequest,
+  FxRatesResponse,
   GetTransactionsParams,
   HealthStatus,
   LoginRequest,
   MessageResponse,
   RegisterRequest,
+  SavingsDepositRequest,
+  SavingsGoalResponse,
+  SavingsListResponse,
+  SpendingAnalyticsResponse,
+  SplitListResponse,
+  SplitResponse,
   TransactionListResponse,
   TransactionResponse,
   TransferRequest,
@@ -1099,3 +1111,989 @@ export const useDeleteBeneficiary = <
 > => {
   return useMutation(getDeleteBeneficiaryMutationOptions(options));
 };
+
+/**
+ * @summary Get currency exchange rates (NGN base)
+ */
+export const getGetFxRatesUrl = () => {
+  return `/api/fx/rates`;
+};
+
+export const getFxRates = async (
+  options?: RequestInit,
+): Promise<FxRatesResponse> => {
+  return customFetch<FxRatesResponse>(getGetFxRatesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFxRatesQueryKey = () => {
+  return [`/api/fx/rates`] as const;
+};
+
+export const getGetFxRatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFxRates>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFxRates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFxRatesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFxRates>>> = ({
+    signal,
+  }) => getFxRates({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFxRates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFxRatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFxRates>>
+>;
+export type GetFxRatesQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get currency exchange rates (NGN base)
+ */
+
+export function useGetFxRates<
+  TData = Awaited<ReturnType<typeof getFxRates>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFxRates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFxRatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Convert currency (deduct from wallet)
+ */
+export const getConvertCurrencyUrl = () => {
+  return `/api/fx/convert`;
+};
+
+export const convertCurrency = async (
+  convertCurrencyRequest: ConvertCurrencyRequest,
+  options?: RequestInit,
+): Promise<ConvertCurrencyResponse> => {
+  return customFetch<ConvertCurrencyResponse>(getConvertCurrencyUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(convertCurrencyRequest),
+  });
+};
+
+export const getConvertCurrencyMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof convertCurrency>>,
+    TError,
+    { data: BodyType<ConvertCurrencyRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof convertCurrency>>,
+  TError,
+  { data: BodyType<ConvertCurrencyRequest> },
+  TContext
+> => {
+  const mutationKey = ["convertCurrency"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof convertCurrency>>,
+    { data: BodyType<ConvertCurrencyRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return convertCurrency(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConvertCurrencyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof convertCurrency>>
+>;
+export type ConvertCurrencyMutationBody = BodyType<ConvertCurrencyRequest>;
+export type ConvertCurrencyMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Convert currency (deduct from wallet)
+ */
+export const useConvertCurrency = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof convertCurrency>>,
+    TError,
+    { data: BodyType<ConvertCurrencyRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof convertCurrency>>,
+  TError,
+  { data: BodyType<ConvertCurrencyRequest> },
+  TContext
+> => {
+  return useMutation(getConvertCurrencyMutationOptions(options));
+};
+
+/**
+ * @summary Convert airtime to wallet cash
+ */
+export const getAirtimeToCashUrl = () => {
+  return `/api/airtime-to-cash`;
+};
+
+export const airtimeToCash = async (
+  airtimeToCashRequest: AirtimeToCashRequest,
+  options?: RequestInit,
+): Promise<TransactionResponse> => {
+  return customFetch<TransactionResponse>(getAirtimeToCashUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(airtimeToCashRequest),
+  });
+};
+
+export const getAirtimeToCashMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof airtimeToCash>>,
+    TError,
+    { data: BodyType<AirtimeToCashRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof airtimeToCash>>,
+  TError,
+  { data: BodyType<AirtimeToCashRequest> },
+  TContext
+> => {
+  const mutationKey = ["airtimeToCash"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof airtimeToCash>>,
+    { data: BodyType<AirtimeToCashRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return airtimeToCash(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AirtimeToCashMutationResult = NonNullable<
+  Awaited<ReturnType<typeof airtimeToCash>>
+>;
+export type AirtimeToCashMutationBody = BodyType<AirtimeToCashRequest>;
+export type AirtimeToCashMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Convert airtime to wallet cash
+ */
+export const useAirtimeToCash = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof airtimeToCash>>,
+    TError,
+    { data: BodyType<AirtimeToCashRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof airtimeToCash>>,
+  TError,
+  { data: BodyType<AirtimeToCashRequest> },
+  TContext
+> => {
+  return useMutation(getAirtimeToCashMutationOptions(options));
+};
+
+/**
+ * @summary Get savings goals
+ */
+export const getGetSavingsGoalsUrl = () => {
+  return `/api/savings`;
+};
+
+export const getSavingsGoals = async (
+  options?: RequestInit,
+): Promise<SavingsListResponse> => {
+  return customFetch<SavingsListResponse>(getGetSavingsGoalsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSavingsGoalsQueryKey = () => {
+  return [`/api/savings`] as const;
+};
+
+export const getGetSavingsGoalsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSavingsGoals>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSavingsGoals>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSavingsGoalsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSavingsGoals>>> = ({
+    signal,
+  }) => getSavingsGoals({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSavingsGoals>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSavingsGoalsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSavingsGoals>>
+>;
+export type GetSavingsGoalsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get savings goals
+ */
+
+export function useGetSavingsGoals<
+  TData = Awaited<ReturnType<typeof getSavingsGoals>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSavingsGoals>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSavingsGoalsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a savings goal
+ */
+export const getCreateSavingsGoalUrl = () => {
+  return `/api/savings`;
+};
+
+export const createSavingsGoal = async (
+  createSavingsGoalRequest: CreateSavingsGoalRequest,
+  options?: RequestInit,
+): Promise<SavingsGoalResponse> => {
+  return customFetch<SavingsGoalResponse>(getCreateSavingsGoalUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createSavingsGoalRequest),
+  });
+};
+
+export const getCreateSavingsGoalMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSavingsGoal>>,
+    TError,
+    { data: BodyType<CreateSavingsGoalRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSavingsGoal>>,
+  TError,
+  { data: BodyType<CreateSavingsGoalRequest> },
+  TContext
+> => {
+  const mutationKey = ["createSavingsGoal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSavingsGoal>>,
+    { data: BodyType<CreateSavingsGoalRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createSavingsGoal(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSavingsGoalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSavingsGoal>>
+>;
+export type CreateSavingsGoalMutationBody = BodyType<CreateSavingsGoalRequest>;
+export type CreateSavingsGoalMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a savings goal
+ */
+export const useCreateSavingsGoal = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSavingsGoal>>,
+    TError,
+    { data: BodyType<CreateSavingsGoalRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createSavingsGoal>>,
+  TError,
+  { data: BodyType<CreateSavingsGoalRequest> },
+  TContext
+> => {
+  return useMutation(getCreateSavingsGoalMutationOptions(options));
+};
+
+/**
+ * @summary Deposit to a savings goal
+ */
+export const getDepositToSavingsUrl = (id: string) => {
+  return `/api/savings/${id}/deposit`;
+};
+
+export const depositToSavings = async (
+  id: string,
+  savingsDepositRequest: SavingsDepositRequest,
+  options?: RequestInit,
+): Promise<SavingsGoalResponse> => {
+  return customFetch<SavingsGoalResponse>(getDepositToSavingsUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(savingsDepositRequest),
+  });
+};
+
+export const getDepositToSavingsMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof depositToSavings>>,
+    TError,
+    { id: string; data: BodyType<SavingsDepositRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof depositToSavings>>,
+  TError,
+  { id: string; data: BodyType<SavingsDepositRequest> },
+  TContext
+> => {
+  const mutationKey = ["depositToSavings"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof depositToSavings>>,
+    { id: string; data: BodyType<SavingsDepositRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return depositToSavings(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DepositToSavingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof depositToSavings>>
+>;
+export type DepositToSavingsMutationBody = BodyType<SavingsDepositRequest>;
+export type DepositToSavingsMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Deposit to a savings goal
+ */
+export const useDepositToSavings = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof depositToSavings>>,
+    TError,
+    { id: string; data: BodyType<SavingsDepositRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof depositToSavings>>,
+  TError,
+  { id: string; data: BodyType<SavingsDepositRequest> },
+  TContext
+> => {
+  return useMutation(getDepositToSavingsMutationOptions(options));
+};
+
+/**
+ * @summary Withdraw from a savings goal
+ */
+export const getWithdrawFromSavingsUrl = (id: string) => {
+  return `/api/savings/${id}/withdraw`;
+};
+
+export const withdrawFromSavings = async (
+  id: string,
+  savingsDepositRequest: SavingsDepositRequest,
+  options?: RequestInit,
+): Promise<SavingsGoalResponse> => {
+  return customFetch<SavingsGoalResponse>(getWithdrawFromSavingsUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(savingsDepositRequest),
+  });
+};
+
+export const getWithdrawFromSavingsMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof withdrawFromSavings>>,
+    TError,
+    { id: string; data: BodyType<SavingsDepositRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof withdrawFromSavings>>,
+  TError,
+  { id: string; data: BodyType<SavingsDepositRequest> },
+  TContext
+> => {
+  const mutationKey = ["withdrawFromSavings"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof withdrawFromSavings>>,
+    { id: string; data: BodyType<SavingsDepositRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return withdrawFromSavings(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WithdrawFromSavingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof withdrawFromSavings>>
+>;
+export type WithdrawFromSavingsMutationBody = BodyType<SavingsDepositRequest>;
+export type WithdrawFromSavingsMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Withdraw from a savings goal
+ */
+export const useWithdrawFromSavings = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof withdrawFromSavings>>,
+    TError,
+    { id: string; data: BodyType<SavingsDepositRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof withdrawFromSavings>>,
+  TError,
+  { id: string; data: BodyType<SavingsDepositRequest> },
+  TContext
+> => {
+  return useMutation(getWithdrawFromSavingsMutationOptions(options));
+};
+
+/**
+ * @summary Delete a savings goal (refunds remaining balance)
+ */
+export const getDeleteSavingsGoalUrl = (id: string) => {
+  return `/api/savings/${id}`;
+};
+
+export const deleteSavingsGoal = async (
+  id: string,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getDeleteSavingsGoalUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteSavingsGoalMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteSavingsGoal>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteSavingsGoal>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteSavingsGoal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteSavingsGoal>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteSavingsGoal(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteSavingsGoalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteSavingsGoal>>
+>;
+
+export type DeleteSavingsGoalMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a savings goal (refunds remaining balance)
+ */
+export const useDeleteSavingsGoal = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteSavingsGoal>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteSavingsGoal>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteSavingsGoalMutationOptions(options));
+};
+
+/**
+ * @summary Get bill splits
+ */
+export const getGetBillSplitsUrl = () => {
+  return `/api/splits`;
+};
+
+export const getBillSplits = async (
+  options?: RequestInit,
+): Promise<SplitListResponse> => {
+  return customFetch<SplitListResponse>(getGetBillSplitsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBillSplitsQueryKey = () => {
+  return [`/api/splits`] as const;
+};
+
+export const getGetBillSplitsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBillSplits>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getBillSplits>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBillSplitsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBillSplits>>> = ({
+    signal,
+  }) => getBillSplits({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBillSplits>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetBillSplitsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBillSplits>>
+>;
+export type GetBillSplitsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get bill splits
+ */
+
+export function useGetBillSplits<
+  TData = Awaited<ReturnType<typeof getBillSplits>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getBillSplits>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBillSplitsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a bill split
+ */
+export const getCreateBillSplitUrl = () => {
+  return `/api/splits`;
+};
+
+export const createBillSplit = async (
+  createBillSplitRequest: CreateBillSplitRequest,
+  options?: RequestInit,
+): Promise<SplitResponse> => {
+  return customFetch<SplitResponse>(getCreateBillSplitUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createBillSplitRequest),
+  });
+};
+
+export const getCreateBillSplitMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBillSplit>>,
+    TError,
+    { data: BodyType<CreateBillSplitRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createBillSplit>>,
+  TError,
+  { data: BodyType<CreateBillSplitRequest> },
+  TContext
+> => {
+  const mutationKey = ["createBillSplit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createBillSplit>>,
+    { data: BodyType<CreateBillSplitRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createBillSplit(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateBillSplitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createBillSplit>>
+>;
+export type CreateBillSplitMutationBody = BodyType<CreateBillSplitRequest>;
+export type CreateBillSplitMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a bill split
+ */
+export const useCreateBillSplit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBillSplit>>,
+    TError,
+    { data: BodyType<CreateBillSplitRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createBillSplit>>,
+  TError,
+  { data: BodyType<CreateBillSplitRequest> },
+  TContext
+> => {
+  return useMutation(getCreateBillSplitMutationOptions(options));
+};
+
+/**
+ * @summary Pay your share in a bill split
+ */
+export const getPayBillSplitUrl = (id: string) => {
+  return `/api/splits/${id}/pay`;
+};
+
+export const payBillSplit = async (
+  id: string,
+  options?: RequestInit,
+): Promise<SplitResponse> => {
+  return customFetch<SplitResponse>(getPayBillSplitUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getPayBillSplitMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payBillSplit>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof payBillSplit>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["payBillSplit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof payBillSplit>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return payBillSplit(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PayBillSplitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof payBillSplit>>
+>;
+
+export type PayBillSplitMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Pay your share in a bill split
+ */
+export const usePayBillSplit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payBillSplit>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof payBillSplit>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getPayBillSplitMutationOptions(options));
+};
+
+/**
+ * @summary Get spending analytics breakdown
+ */
+export const getGetSpendingAnalyticsUrl = () => {
+  return `/api/analytics/spending`;
+};
+
+export const getSpendingAnalytics = async (
+  options?: RequestInit,
+): Promise<SpendingAnalyticsResponse> => {
+  return customFetch<SpendingAnalyticsResponse>(getGetSpendingAnalyticsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSpendingAnalyticsQueryKey = () => {
+  return [`/api/analytics/spending`] as const;
+};
+
+export const getGetSpendingAnalyticsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSpendingAnalytics>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSpendingAnalytics>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSpendingAnalyticsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSpendingAnalytics>>
+  > = ({ signal }) => getSpendingAnalytics({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSpendingAnalytics>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSpendingAnalyticsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSpendingAnalytics>>
+>;
+export type GetSpendingAnalyticsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get spending analytics breakdown
+ */
+
+export function useGetSpendingAnalytics<
+  TData = Awaited<ReturnType<typeof getSpendingAnalytics>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSpendingAnalytics>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSpendingAnalyticsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
