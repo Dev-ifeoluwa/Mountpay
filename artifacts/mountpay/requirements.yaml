@@ -1,0 +1,21 @@
+packages:
+  "framer-motion": "For page transitions and smooth micro-interactions"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod validation integration with react-hook-form"
+  "date-fns": "For elegant date formatting in transaction history"
+  "recharts": "For rendering beautiful area charts on the dashboard"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For resolving Tailwind class conflicts"
+
+images:
+  - path: "artifacts/mountpay/public/images/hero-abstract.png"
+    description: "Dark, moody, premium abstract 3D mesh background with deep navy, violet, and subtle cyan glowing lines. Futuristic fintech vibe. High resolution."
+    aspect_ratio: "16:9"
+  - path: "artifacts/mountpay/public/images/logo.png"
+    description: "Minimalist geometric logo mark for a fintech app named MountPay. Looks like an abstract glowing mountain peak made of sharp glass on a transparent background. Primary colors: Electric Indigo and Cyan."
+    aspect_ratio: "1:1"
+
+notes:
+  - "The app uses a dark professional fintech theme."
+  - "JWT tokens are stored in localStorage as 'mountpay_token' and injected into API requests."
+  - "All API hooks are wrapped locally to seamlessly append the Authorization header."

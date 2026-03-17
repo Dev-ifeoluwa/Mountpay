@@ -1,0 +1,112 @@
+You are a senior full-stack engineer and a UI/UX designer. Build a modern, production-ready MVP fintech web application called "MountPay". 
+
+Tech Stack:
+- Frontend: Next.js (App Router), TypeScript, Tailwind CSS, ShadCN UI
+- Backend: NestJS (TypeScript)
+- Database: PostgreSQL with Prisma ORM
+- Auth: JWT-based authentication (access + refresh tokens)
+- Deployment-ready structure
+
+Product Overview:
+MountPay is a fintech platform that allows users to:
+- Create an account and log in securely
+- View wallet balance
+- Fund wallet (mock payment integration for MVP)
+- Transfer money to other users
+- Buy airtime/data (mock API)
+- View transaction history
+- Save beneficiaries
+
+Core Features (MVP Scope):
+
+1. Authentication:
+- Register (name, email, password)
+- Login / Logout
+- Password hashing (bcrypt)
+- JWT auth (access + refresh tokens)
+- Protected routes
+
+2. User Wallet:
+- Each user has a wallet automatically created
+- Show wallet balance
+- Ability to fund wallet (simulate payment success)
+
+3. Transfers:
+- Send money to another user via email/username
+- Deduct sender balance, credit receiver
+- Handle errors (insufficient balance, invalid user)
+
+4. Transactions:
+- Record all transactions (funding, transfer, airtime)
+- Show transaction history with filters
+
+5. Airtime/Data Purchase (Mock):
+- Simple form (phone number, amount, network)
+- Deduct from wallet
+- Return success response
+
+6. Beneficiaries:
+- Save frequent recipients
+- Quick transfer from saved list
+
+7. Dashboard UI:
+- Clean fintech-style UI
+- Sidebar navigation
+- Cards showing balance, recent transactions
+
+Design Requirements:
+- Modern fintech UI (inspired by Paystack, Flutterwave)
+- Responsive (mobile + desktop)
+- Use Tailwind + ShadCN components
+- Smooth animations (Framer Motion optional)
+
+Backend (NestJS):
+- Modular architecture:
+  - Auth Module
+  - User Module
+  - Wallet Module
+  - Transaction Module
+- REST API structure
+- DTO validation using class-validator
+- Global error handling
+- Environment config
+
+Database Schema (Prisma):
+- User (id, name, email, password, createdAt)
+- Wallet (id, userId, balance)
+- Transaction (id, type, amount, status, senderId, receiverId, createdAt)
+- Beneficiary (id, userId, name, account)
+
+Frontend (Next.js):
+- Pages:
+  - Landing Page
+  - Login / Register
+  - Dashboard
+  - Transfer Page
+  - Airtime Page
+  - Transactions Page
+- API integration with backend
+- State management (React Query or Zustand)
+
+Security (MVP level):
+- Input validation
+- Secure password hashing
+- JWT protection
+- Basic rate limiting
+
+Folder Structure:
+- Clean and scalable monorepo or separate frontend/backend folders
+
+Extra (Important):
+- Include seed script for test users
+- Add sample API endpoints documentation
+- Use mock services where real fintech APIs are not available
+- Add comments explaining key parts of the code
+
+Output:
+- Generate full working code for both frontend and backend
+- Include setup instructions (install, run, env variables)
+- Ensure code is clean, modular, and beginner-friendly to extend
+
+Goal:
+Build a beautiful, functional MVP that can later be extended into a real fintech product.
