@@ -138,6 +138,38 @@ export function useBuyAirtime() {
   });
 }
 
+// --- BENEFICIARY HOOKS ---
+
+export function useGetBeneficiaries() {
+  return useGeneratedGetBeneficiaries({
+    request: { headers: getAuthHeaders() },
+  });
+}
+
+export function useAddBeneficiary() {
+  const queryClient = useQueryClient();
+  return useGeneratedAddBeneficiary({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/beneficiaries"] });
+      },
+    },
+  });
+}
+
+export function useDeleteBeneficiary() {
+  const queryClient = useQueryClient();
+  return useGeneratedDeleteBeneficiary({
+    request: { headers: getAuthHeaders() },
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/beneficiaries"] });
+      },
+    },
+  });
+}
+
 // --- FX HOOKS ---
 
 export function useGetFxRates() {
